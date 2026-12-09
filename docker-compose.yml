@@ -2,14 +2,13 @@
 services:
   app:
     build: .
-    container_name: task-manager-app
     ports:
       - "4000:3000"
     environment:
       PORT: 3000
-      DB_USER: postgres
-      DB_PASSWORD: taskpassword
-      DB_NAME: taskmanager
+      DB_USER: ${DB_USER:?DB_USER is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      DB_NAME: ${DB_NAME:?DB_NAME is required}
       DB_HOST: db
       DB_PORT: 5432
     depends_on:
@@ -18,15 +17,14 @@ services:
 
   db:
     image: postgres:16
-    container_name: task-manager-db
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: taskpassword
-      POSTGRES_DB: taskmanager
+      POSTGRES_USER: ${DB_USER:?DB_USER is required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: ${DB_NAME:?DB_NAME is required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d taskmanager"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
